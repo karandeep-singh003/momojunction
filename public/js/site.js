@@ -26,7 +26,7 @@ addEventListener('scroll', shrinkHeader, { passive: true });
 shrinkHeader();
 
 // Bring headings and cards up as they scroll into view. Things already on screen are left alone.
-const risers = [...document.querySelectorAll('main .section h2, .menu-group, .stage, .quote, .shops article')]
+const risers = [...document.querySelectorAll('main .section h2, .menu-group, .quote, .shops article')]
     .filter(item => item.getBoundingClientRect().top > innerHeight);
 const reveal = new IntersectionObserver(entries => {
     entries.filter(entry => entry.isIntersecting).forEach(({ target }, order) => {
@@ -47,8 +47,7 @@ const table = document.querySelector('.table');
 if (table) {
     const line = document.querySelector('.stage-line');
     const rim = document.querySelector('.rim textPath');
-    const hint = table.innerHTML;
-    const lineHint = line.textContent;
+    const board = document.querySelector('.menu-board');
     // Repeat the name until it goes once around the rim.
     const writeRim = name => { rim.textContent = `${name} • `.repeat(Math.max(1, Math.round(62 / (name.length + 3)))); };
     const dishes = document.querySelectorAll('.dish');
@@ -85,6 +84,18 @@ if (table) {
             next.textContent = dish.dataset.name;
         }
 
+        // First tap: open the table. On phones it opens above the list, so keep the tapped dish in place.
+        if (!board.classList.contains('open')) {
+            const before = dish.getBoundingClientRect().top;
+            board.classList.add('open');
+            const stage = document.querySelector('.stage');
+            if (getComputedStyle(board).display === 'block') {
+                const covered = stage.offsetHeight + 90;
+                const moved = dish.getBoundingClientRect().top - Math.max(before, covered);
+                scrollBy({ top: moved, behavior: 'instant' });
+            }
+        }
+
         if (calm.matches) {
             table.replaceChildren(next);
             return;
@@ -93,7 +104,21 @@ if (table) {
         table.append(next);
         roll(next, side, 0);
     };
-    for (const dish of dishes) dish.addEventListener('click', () => serve(dish));
+    // Put the table away. The tapped dish stays where it was on the screen.
+    const clear = dish => {
+        latest++;
+        const before = dish.getBoundingClientRect().top;
+        dish.setAttribute('aria-pressed', false);
+        board.classList.remove('open');
+        table.replaceChildren();
+        table.classList.remove('loading');
+        line.replaceChildren();
+        if (!dish.hidden) scrollBy({ top: dish.getBoundingClientRect().top - before, behavior: 'instant' });
+    };
+    // Tap a dish to see it. Tap the same dish again to close the table.
+    for (const dish of dishes) {
+        dish.addEventListener('click', () => dish.getAttribute('aria-pressed') === 'true' ? clear(dish) : serve(dish));
+    }
 
     // The arrows, or a swipe on the table, turn to the next or previous dish.
     const step = by => {
@@ -117,14 +142,7 @@ if (table) {
     const filter = () => {
         for (const dish of dishes) {
             dish.hidden = vegOnly.checked && dish.dataset.veg === '0';
-            if (dish.hidden && dish.getAttribute('aria-pressed') === 'true') {
-                latest++;
-                dish.setAttribute('aria-pressed', false);
-                table.innerHTML = hint;
-                table.classList.remove('loading');
-                line.textContent = lineHint;
-                writeRim('Pick a dish');
-            }
+            if (dish.hidden && dish.getAttribute('aria-pressed') === 'true') clear(dish);
         }
     };
     vegOnly.addEventListener('change', filter);

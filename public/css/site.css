@@ -91,7 +91,11 @@ body { --head: 148px; padding-top: var(--head); }
 .menu-head, .visit-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 32px; }
 .veg-only { display: flex; align-items: center; gap: 10px; padding: 9px 16px; border: 2px solid var(--sign); border-radius: 6px; font-weight: 600; cursor: pointer; }
 input[type=checkbox], input[type=radio] { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--sign); }
-.menu-board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr); gap: 44px; align-items: start; margin-top: 24px; }
+.menu-hint { margin-top: 8px; }
+/* Two lists side by side. The table opens between them once a dish is tapped. */
+.menu-board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0fr) minmax(0, 1fr); gap: 44px; align-items: start; margin-top: 24px; }
+.menu-board.open { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr); }
+.menu-board:not(.open) .stage { display: none; }
 .menu-side { grid-row: 1; }
 .menu-side[data-side=left] { grid-column: 1; }
 .menu-side[data-side=right] { grid-column: 3; }
@@ -286,6 +290,9 @@ textarea { resize: vertical; }
 
     /* Menu links glide to their section. */
     html { scroll-behavior: smooth; }
+
+    /* The lists slide apart to make room for the table. */
+    .menu-board { transition: grid-template-columns .45s cubic-bezier(.3, .7, .2, 1); }
 
     /* 5. Small reactions to the pointer. */
     .button { transition: transform .15s, background .15s; }
