@@ -1,0 +1,7 @@
+Options -Indexes
+RewriteEngine On
+# Open the Laravel public directory for the short MOMO URL.
+RewriteRule ^$ %{REQUEST_URI}public/ [R=302,L]
+# Do not serve private configuration, source files or vendor libraries.
+RewriteRule !^public(?:/|$) - [F,L,NC]
+
