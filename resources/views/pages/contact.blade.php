@@ -51,8 +51,9 @@
                 @if($errors->any())
                     <p role="alert" class="notice">{{ $errors->first('storage') ?: 'Check the fields marked in red, then send again.' }}</p>
                 @endif
-                <form method="post" action="{{ route('enquiries.store') }}">
-                    @csrf
+                {{-- The demo copy has no server, so its form opens WhatsApp with the message ready. --}}
+                <form @if(config('restaurant.static')) data-whatsapp="{{ config('restaurant.whatsapp') }}" @else method="post" action="{{ route('enquiries.store') }}" @endif>
+                    @unless(config('restaurant.static')) @csrf @endunless
                     {{-- Bot trap. Leave hidden from visitors and assistive technology. --}}
                     <input hidden name="website" autocomplete="off" tabindex="-1">
                     <fieldset>
@@ -114,7 +115,7 @@
                         @include('pages.field-error', ['field' => 'consent'])
                     </div>
                     <div class="send">
-                        <button type="submit" class="button dark">Send message</button>
+                        <button type="submit" class="button dark">{{ config('restaurant.static') ? 'Send on WhatsApp' : 'Send message' }}</button>
                         <a href="{{ route('privacy') }}">How we use your details</a>
                     </div>
                 </form>

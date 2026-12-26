@@ -182,6 +182,21 @@ if (form) {
         button.disabled = sending;
         button.textContent = sending ? 'Sending…' : 'Send message';
     };
+    if (form.dataset.whatsapp !== undefined) {
+        // Demo copy without a server: hand the message to WhatsApp.
+        if (new URLSearchParams(location.search).get('about') === 'franchise') {
+            topic.value = 'Franchise';
+            update();
+        }
+        form.addEventListener('submit', event => {
+            event.preventDefault();
+            const lines = [...form.querySelectorAll('input, select, textarea')]
+                .filter(field => field.value && !['website', 'consent'].includes(field.name) && (field.type !== 'radio' || field.checked) && !field.closest('[hidden]'))
+                .map(field => `${field.name[0].toUpperCase()}${field.name.slice(1)}: ${field.value}`);
+            open(`https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+        });
+    } else {
     form.addEventListener('submit', () => setSending(true));
     window.addEventListener('pageshow', () => setSending(false));
+    }
 }

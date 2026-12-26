@@ -9,3 +9,4 @@
 /bootstrap/cache/*.php
 *.zip
 /Push-GitHub.bat
+/Build-Demo.bat

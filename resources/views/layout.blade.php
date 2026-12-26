@@ -10,6 +10,10 @@
     <title>@yield('title') | Momos Junction, Mohali</title>
     <meta name="description" content="Momos, tandoori plates and rolls in Phase 3B2, Mohali. Open {{ config('restaurant.hours.text') }}. See the menu, find our two counters or call the shop.">
     <meta name="theme-color" content="#00753a">
+    @if(config('restaurant.static'))
+        {{-- The free demo copy must not compete with the real site on Google. --}}
+        <meta name="robots" content="noindex">
+    @endif
     <link rel="canonical" href="{{ url()->current() }}">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url()->current() }}">
